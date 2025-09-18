@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>MatWujek – katalog wideo</title>
+<meta name="color-scheme" content="light"/>
+<style>
+:root{--bg:#fff;--text:#0A1527;--muted:#5E6B7C;--border:#E5EEF9;--b50:#EFF6FF;--b75:#E6F0FF;--b300:#A9CCFF;--b600:#0A84FF;--b700:#0066CC;--b900:#073B7A;--shadow:0 10px 20px rgba(17,24,39,.10)}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--text);font:16px/1.55 -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica Neue,Arial,Noto Sans,sans-serif}
+a{color:var(--b700);text-decoration:none}a:hover{color:var(--b600)}
+.container{max-width:1200px;margin:0 auto;padding:0 clamp(16px,5vw,60px)}
+header{border-bottom:1px solid var(--border);padding:20px 0}
+.brand{display:flex;align-items:center;gap:12px}
+.brand img{width:42px;height:42px;border-radius:12px;box-shadow:var(--shadow)}
+h1{margin:0;font-size:clamp(22px,4vw,32px);letter-spacing:-.01em}
+.toolbar{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid var(--border);padding:12px 0;backdrop-filter:saturate(140%) blur(6px)}
+.toolbar-inner{display:grid;gap:10px;grid-template-columns:1fr auto;align-items:center}
+.search{position:relative}
+.search input{width:100%;padding:13px 14px 13px 46px;border:1px solid var(--border);border-radius:999px;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.search .icon{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:18px;height:18px;border:2px solid var(--b700);border-radius:9px}
+.search .icon:after{content:"";position:absolute;right:-6px;bottom:-2px;width:9px;height:2px;background:var(--b700);transform:rotate(40deg);border-radius:2px}
+.controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.select,.btn{padding:10px 12px;border:1px solid var(--border);border-radius:999px;background:#fff;font-size:14px}
+.btn{display:inline-flex;align-items:center;font-weight:700}
+.btn.primary{background:linear-gradient(180deg,var(--b600),var(--b700));color:#fff;border-color:#92B7FF}
+.grid{--cols:1;display:grid;gap:16px;grid-template-columns:repeat(var(--cols),minmax(0,1fr));padding:16px 0 32px}
+@media(min-width:480px){.grid{--cols:2}}@media(min-width:768px){.grid{--cols:3}}@media(min-width:1024px){.grid{--cols:4}}
+.card{position:relative;border:1px solid var(--border);border-radius:16px;overflow:hidden;display:grid;grid-template-rows:auto 1fr;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.card .cover{position:absolute;inset:0;z-index:1;text-indent:-9999px}
+.thumb{aspect-ratio:16/9;background:#f3f6ff}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.body{padding:12px 14px 14px;display:grid;gap:10px;position:relative;z-index:2}
+.title{font-weight:800;font-size:16px;line-height:1.35}
+.meta{display:flex;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:12px}
+.btn-sm{border:1px solid var(--border);border-radius:999px;padding:8px 12px;font-size:13px;background:#fff;font-weight:700}
+.stats{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:14px;border-top:1px solid var(--border);padding:10px 0}
+.empty{padding:28px;text-align:center;color:var(--muted)}
+.grid.list{--cols:1}.grid.list .card{display:flex;gap:16px}.grid.list .thumb{width:200px;flex-shrink:0}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.chip{display:inline-flex;align-items:center;padding:8px 12px;border-radius:999px;background:#fff;border:1px solid var(--border);cursor:pointer}
+.chip[aria-pressed="true"]{background:linear-gradient(180deg,var(--b600),var(--b700));color:#fff}
+#toc{display:none;max-height:70vh;overflow:auto;border:1px solid var(--border);border-radius:12px;padding:8px;margin:12px 0}
+#toc details{border:1px solid var(--border);border-radius:8px;background:var(--b50);margin:8px 0}#toc summary{list-style:none;cursor:pointer;padding:12px 16px 12px 52px;position:relative;font-weight:600}
+#toc summary::marker,#toc summary::-webkit-details-marker{display:none}#toc summary:before{content:"";border:solid var(--b700);border-width:0 2px 2px 0;padding:3px;position:absolute;left:24px;top:50%;transform:translateY(-50%) rotate(45deg)}#toc details[open]>summary:before{transform:translateY(-50%) rotate(135deg)}
+</style>
+</head>
+<body>
+<div class="container">
+  <header class="hero">
+    <div class="brand">
+      <img src="./logo.png" alt="MW"/>
+      <h1>MatWujek – katalog wideo</h1>
+    </div>
+  </header>
+
+  <div class="toolbar">
+    <div class="toolbar-inner">
+      <form class="search" onsubmit="event.preventDefault()">
+        <span class="icon"></span>
+        <input id="q" type="search" placeholder="Szukaj…"/>
+      </form>
+      <div class="controls">
+        <select id="sort" class="select">
+          <option value="newest" selected>Najnowsze</option>
+          <option value="az">A → Z</option>
+          <option value="za">Z → A</option>
+        </select>
+        <button id="clear" class="btn">Wyczyść</button>
+        <button id="toggle" class="btn">Lista</button>
+        <button id="tocBtn" class="btn">Spis treści</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="filters" id="filters"></div>
+  <div class="stats"><span id="count">0</span> wyników • <span id="ms">0</span> ms</div>
+  <section id="toc"></section>
+  <section id="grid" class="grid"></section>
+  <div id="empty" class="empty" hidden>Brak wyników.</div>
+</div>
+
+<script src="./mwk_updated-1.js"></script>
+<script>
+const DIAC_MAP = {'ą':'a','ć':'c','ę':'e','ł':'l','ń':'n','ó':'o','ś':'s','ż':'z','ź':'z'};
+const norm = s => (s||'').toLowerCase().normalize('NFKD').replace(/[ąćęłńóśżź]/g, m=>DIAC_MAP[m]||m).replace(/[^\w\s]/g,' ').replace(/\s+/g,' ').trim();
+const Q = id => document.getElementById(id);
+const CLASSES = ['Klasa 4','Klasa 5','Klasa 6','Klasa 7','Klasa 8','Liceum','Matura','Sprawdziany','Arkusze egzaminacyjne','Orędzia','Egzamin 8 klasisty'];
+
+function parseClass(title){
+  const s = norm(title);
+  if(/\bk4\b|\bklas[ayei]*\s*4\b/.test(s)) return 'Klasa 4';
+  if(/\bk5\b|\bklas[ayei]*\s*5\b/.test(s)) return 'Klasa 5';
+  if(/\bk6\b|\bklas[ayei]*\s*6\b/.test(s)) return 'Klasa 6';
+  if(/\bk7\b|\bklas[ayei]*\s*7\b/.test(s)) return 'Klasa 7';
+  if(/\bk8\b|8-?klasis|8\s*klasis|klas[ayei]*\s*8/.test(s)) return 'Klasa 8';
+  if(/\bmatura/.test(s)) return 'Matura';
+  if(/\bliceum/.test(s)) return 'Liceum';
+  return null;
+}
+function isSprawdzian(title){ return /sprawdzian/.test(norm(title)); }
+function isArkusz(title){ return /(arkusz|arkusze)/.test(norm(title)); }
+function isE8(title){ return /\be8\b|egzamin 8/.test(norm(title)); }
+function isOredzie(title){ return /or[eę]dz/.test(norm(title)); }
+
+function mergeData(staticData, feed){
+  const byId = new Map();
+  (staticData||[]).forEach(v => byId.set(v.yt_id, {...v}));
+  (feed||[]).forEach(v => {
+    if(!byId.has(v.yt_id)){
+      const cls = parseClass(v.title);
+      const obj = {
+        id: v.yt_id.slice(0,8),
+        yt_id: v.yt_id,
+        title: v.title,
+        url: v.url,
+        class: cls || 'Inne',
+        book: 'GWO: Matematyka z plusem',
+        chapter: v.chapter || null,
+        topic: v.topic || null,
+        thumbnail: `https://img.youtube.com/vi/${v.yt_id}/hqdefault.jpg`
+      };
+      // dodatkowe tagi
+      if(isSprawdzian(v.title)) obj.class = obj.class || 'Sprawdziany';
+      byId.set(v.yt_id, obj);
+    }
+  });
+  return Array.from(byId.values());
+}
+
+function buildFilters(){
+  const c = Q('filters'); c.innerHTML='';
+  CLASSES.forEach(name=>{
+    const b = document.createElement('button');
+    b.className='chip'; b.type='button'; b.textContent=name; b.dataset.value=name; b.setAttribute('aria-pressed','false');
+    b.onclick = ()=>{ b.setAttribute('aria-pressed', b.getAttribute('aria-pressed')==='true'?'false':'true'); render(); };
+    c.appendChild(b);
+  });
+}
+
+function selectedFilters(){
+  return Array.from(document.querySelectorAll('.chip[aria-pressed="true"]')).map(b=>b.dataset.value);
+}
+
+function passFilters(v){
+  const f = selectedFilters();
+  if(!f.length) return true;
+  // AND logic
+  return f.every(tag => {
+    if(tag.startsWith('Klasa')) return v.class===tag;
+    if(tag==='Sprawdziany') return /sprawdzian/i.test(v.title);
+    if(tag==='Arkusze egzaminacyjne') return /(arkusz|arkusze)/i.test(v.title);
+    if(tag==='Egzamin 8 klasisty') return /\be8\b|egzamin 8/i.test(v.title);
+    if(tag==='Orędzia') return /or[eę]dz/i.test(v.title);
+    if(tag==='Liceum') return v.class==='Liceum';
+    if(tag==='Matura') return v.class==='Matura';
+    return true;
+  });
+}
+
+function buildTOC(videos){
+  const byClass = {};
+  videos.forEach(v => {
+    if(isOredzie(v.title)) return; // omit
+    const cls = v.class || 'Inne';
+    const chap = v.chapter || 'Do weryfikacji';
+    const top = v.topic || null;
+    byClass[cls] ||= {}; byClass[cls][chap] ||= new Set();
+    // temat lub sprawdzian
+    if(/sprawdzian/i.test(v.title)){
+      byClass[cls][chap].add('🧪 Sprawdzian');
+    }else if(top){
+      byClass[cls][chap].add(top);
+    }else{
+      byClass[cls][chap].add(v.title);
+    }
+  });
+  const toc = Q('toc'); toc.innerHTML='';
+  Object.keys(byClass).sort().forEach(cls => {
+    const d = document.createElement('details');
+    const s = document.createElement('summary'); s.textContent = cls; d.appendChild(s);
+    Object.keys(byClass[cls]).sort().forEach(ch => {
+      const d2 = document.createElement('details');
+      const s2 = document.createElement('summary'); s2.textContent = ch; d2.appendChild(s2);
+      const ul = document.createElement('ul');
+      Array.from(byClass[cls][ch]).forEach(t => {
+        const li = document.createElement('li'); li.textContent = t; ul.appendChild(li);
+      });
+      d2.appendChild(ul); d.appendChild(d2);
+    });
+    toc.appendChild(d);
+  });
+}
+
+let ALL = [];
+let VIEW_LIST = false;
+
+function render(){
+  const t0 = performance.now();
+  const q = norm(Q('q').value);
+  const sort = Q('sort').value;
+  const grid = Q('grid'); grid.className = VIEW_LIST ? 'grid list' : 'grid';
+  const filtered = ALL.filter(v => {
+    if(isOredzie(v.title)) return false;
+    if(!passFilters(v)) return false;
+    if(!q) return true;
+    const hay = norm(`${v.title} ${v.topic||''} ${v.chapter||''}`);
+    // prefer match as phrase
+    return hay.includes(q);
+  });
+  if(sort==='az') filtered.sort((a,b)=>a.title.localeCompare(b.title,'pl'));
+  else if(sort==='za') filtered.sort((a,b)=>b.title.localeCompare(a.title,'pl'));
+  // newest: leave order (feed merged first)
+  Q('count').textContent = filtered.length;
+  Q('ms').textContent = Math.max(1,Math.round(performance.now()-t0));
+  grid.innerHTML='';
+  if(!filtered.length){ Q('empty').hidden=false; return; } else { Q('empty').hidden=true; }
+  for(const v of filtered){
+    const a = document.createElement('article'); a.className='card';
+    a.innerHTML = `
+      <a class="cover" href="${v.url}" target="_blank" rel="noopener">Otwórz</a>
+      <div class="thumb"><img alt="" loading="lazy" src="${v.thumbnail||`https://img.youtube.com/vi/${v.yt_id}/hqdefault.jpg`}"></div>
+      <div class="body">
+        <div class="title">${v.title}</div>
+        <div class="meta">
+          ${v.class?`<span>${v.class}</span>`:''}
+          ${v.chapter?`<span>${v.chapter}</span>`:''}
+          ${/sprawdzian/i.test(v.title)?`<span>Sprawdzian</span>`:(v.topic?`<span>${v.topic}</span>`:'')}
+        </div>
+        <div><a class="btn-sm" href="${v.url}" target="_blank" rel="noopener">Otwórz</a></div>
+      </div>`;
+    grid.appendChild(a);
+  }
+}
+
+async function main(){
+  buildFilters();
+  // Start with static dataset (bundled)
+  const base = Array.isArray(window.__MWK_DATA)?window.__MWK_DATA:[];
+  // Fetch server-side feed (latest first)
+  let feed = [];
+  try{
+    const res = await fetch('/.netlify/functions/videos?_=' + Date.now());
+    if(res.ok){ feed = await res.json(); }
+  }catch(e){ /* offline or no functions */ }
+  // Merge: feed items first
+  ALL = mergeData(base, feed);
+  // Move feed items to front by order received
+  const feedIds = new Map(feed.map((v,i)=>[v.yt_id,i]));
+  ALL.sort((a,b)=>{
+    const ia = feedIds.has(a.yt_id) ? feedIds.get(a.yt_id) : 1e9;
+    const ib = feedIds.has(b.yt_id) ? feedIds.get(b.yt_id) : 1e9;
+    if(ia!==ib) return ia-ib;
+    return a.title.localeCompare(b.title,'pl');
+  });
+  // Build TOC (optional view)
+  buildTOC(ALL);
+  // Wire UI
+  Q('q').addEventListener('input', render);
+  Q('sort').addEventListener('change', render);
+  Q('clear').addEventListener('click', ()=>{ 
+    Q('q').value=''; document.querySelectorAll('.chip[aria-pressed="true"]').forEach(b=>b.setAttribute('aria-pressed','false'));
+    VIEW_LIST=false; Q('grid').classList.remove('list'); render(); Q('toc').style.display='none';
+  });
+  Q('toggle').addEventListener('click', ()=>{ VIEW_LIST=!VIEW_LIST; render(); });
+  Q('tocBtn').addEventListener('click', ()=>{ const el = Q('toc'); el.style.display = el.style.display==='none'?'block':'none'; });
+  render();
+}
+main();
+</script>
+</body>
+</html>
